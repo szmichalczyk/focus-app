@@ -82,6 +82,11 @@
     .fine { margin-top: 16px; font-size: 13px; color: var(--faint); }
     .shot { margin: 64px auto 0; max-width: 1120px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 40px 80px -24px rgba(27, 34, 48, 0.22), 0 12px 24px -12px rgba(27, 34, 48, 0.12); background: var(--bg-3); }
     .hero .shot { margin-bottom: -1px; }
+    /* Live screens: the demo app (docs/demo) runs inside the window of each screenshot, at the window's real size, scaled to fit */
+    .shot[data-live] { position: relative; }
+    .shot[data-live] img { display: block; width: 100%; height: auto; }
+    .shot iframe { position: absolute; left: 7.5472%; top: 9.4395%; width: 1440px; height: 1100px; border: 0; transform-origin: 0 0; transform: scale(var(--k, 0.5)); pointer-events: none; opacity: 0; transition: opacity 300ms ease; color-scheme: light; }
+    .shot[data-ready] iframe { opacity: 1; }
     .hero-bg { background: linear-gradient(180deg, #fff 0%, var(--bg-2) 100%); padding-bottom: 96px; }
 
     /* ── Sections ── */
@@ -262,8 +267,8 @@
           </a>
         </div>
         <p class="fine">For Macs with Apple Silicon · Open source, MIT · No account needed</p>
-        <div class="shot reveal">
-          <img src="screenshots/timer.webp" width="3392" height="2712" alt="Focus: a week calendar of time entries, with a thin strip of recorded computer activity next to each day" />
+        <div class="shot reveal" data-live="screen=calendar&amp;mode=mix">
+          <img src="screenshots/timer-frame.webp" width="3392" height="2712" alt="Focus: a week calendar of time entries, with a thin strip of recorded computer activity next to each day" />
         </div>
       </div>
     </div>
@@ -373,7 +378,7 @@
               <li>Timer in the menu bar</li>
             </ul>
           </div>
-          <div class="shot"><img src="screenshots/activity-calendar.webp" width="3392" height="2712" loading="lazy" alt="The calendar in Activity view: blocks of real computer use with the apps used in each" /></div>
+          <div class="shot" data-live="screen=calendar&amp;mode=activity"><img src="screenshots/activity-calendar-frame.webp" width="3392" height="2712" loading="lazy" alt="The calendar in Activity view: blocks of real computer use with the apps used in each" /></div>
         </div>
 
         <div class="feature reveal">
@@ -386,7 +391,7 @@
               <li>AI sessions by project</li>
             </ul>
           </div>
-          <div class="shot"><img src="screenshots/activity.webp" width="3392" height="2712" loading="lazy" alt="Activity: active time by hour and by day, top apps, and where the time went" /></div>
+          <div class="shot" data-live="screen=activity"><img src="screenshots/activity-frame.webp" width="3392" height="2712" loading="lazy" alt="Activity: active time by hour and by day, top apps, and where the time went" /></div>
         </div>
 
         <div class="feature reveal">
@@ -399,7 +404,7 @@
               <li>CSV export</li>
             </ul>
           </div>
-          <div class="shot"><img src="screenshots/reports.webp" width="3392" height="2712" loading="lazy" alt="Reports: tracked, billable, earned and active time, with hours by day stacked by project" /></div>
+          <div class="shot" data-live="screen=reports"><img src="screenshots/reports-frame.webp" width="3392" height="2712" loading="lazy" alt="Reports: tracked, billable, earned and active time, with hours by day stacked by project" /></div>
         </div>
 
         <div class="feature reveal">
@@ -412,7 +417,7 @@
               <li>Archive, keep history</li>
             </ul>
           </div>
-          <div class="shot"><img src="screenshots/project.webp" width="3392" height="2712" loading="lazy" alt="A project report: hours by day, apps used while tracking, and files, tabs and windows" /></div>
+          <div class="shot" data-live="screen=project&amp;project=p1"><img src="screenshots/project-frame.webp" width="3392" height="2712" loading="lazy" alt="A project report: hours by day, apps used while tracking, and files, tabs and windows" /></div>
         </div>
       </div>
     </section>
@@ -539,6 +544,38 @@
       }, { rootMargin: '0px 0px -8% 0px' });
       els.forEach((el) => io.observe(el));
     } else els.forEach((el) => el.setAttribute('data-in', 'true'));
+
+    // Live screens: each window loads the demo app as it comes near, and its data comes in once it is in view.
+    const shots = [...document.querySelectorAll('.shot[data-live]')];
+    if ('IntersectionObserver' in window && 'ResizeObserver' in window) {
+      const fit = (s) => s.style.setProperty('--k', String(s.clientWidth / 1696)); // window: 2880 of 3392 px, 1440 pt wide
+      const ro = new ResizeObserver((es) => es.forEach((e) => fit(e.target)));
+      const play = (s) => { if (s.dataset.ready !== undefined && s.dataset.seen !== undefined) s.querySelector('iframe').contentWindow.postMessage('focus:play', '*'); };
+      const near = new IntersectionObserver((es) => {
+        for (const e of es) if (e.isIntersecting) {
+          near.unobserve(e.target);
+          const f = document.createElement('iframe');
+          f.src = 'demo/embed.html?' + e.target.dataset.live + '&id=' + shots.indexOf(e.target);
+          f.title = 'Focus demo';
+          f.tabIndex = -1;
+          f.setAttribute('aria-hidden', 'true');
+          e.target.append(f);
+          fit(e.target);
+          ro.observe(e.target);
+        }
+      }, { rootMargin: '900px 0px' });
+      const seen = new IntersectionObserver((es) => {
+        for (const e of es) if (e.isIntersecting) { seen.unobserve(e.target); e.target.dataset.seen = ''; play(e.target); }
+      }, { threshold: 0.3 });
+      addEventListener('message', (e) => {
+        if (e.origin !== location.origin || !e.data || e.data.focus !== 'ready') return;
+        const s = shots[e.data.id];
+        if (!s) return;
+        s.dataset.ready = '';
+        play(s);
+      });
+      shots.forEach((s) => { near.observe(s); seen.observe(s); });
+    }
   </script>
 </body>
 </html>

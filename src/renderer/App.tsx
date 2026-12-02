@@ -16,11 +16,14 @@ const DRAG = { WebkitAppRegion: 'drag' } as CSSProperties;
 
 const KEYS: Record<string, Section> = { '1': 'calendar', '2': 'activity', '3': 'reports', '4': 'projects', ',': 'settings' };
 
-function Shell() {
+/** Where the window opens. The app always starts on the calendar; the landing-page embeds open other screens. */
+export type InitialView = { section: Section; projectId?: string };
+
+function Shell({ initial }: { initial?: InitialView }) {
   useLiveData();
   const settings = useSettings();
-  const [section, setSection] = useState<Section>('calendar');
-  const [projectId, setProjectId] = useState<string | null>(null);
+  const [section, setSection] = useState<Section>(initial?.section ?? 'calendar');
+  const [projectId, setProjectId] = useState<string | null>(initial?.projectId ?? null);
   const openProject = (id: string) => {
     setProjectId(id);
     setSection('project');
@@ -63,11 +66,11 @@ function Shell() {
   );
 }
 
-export default function App() {
+export default function App({ initial }: { initial?: InitialView }) {
   return (
     <Reshaped theme="slate" defaultColorMode="light">
       <QueryClientProvider client={queryClient}>
-        <Shell />
+        <Shell initial={initial} />
       </QueryClientProvider>
     </Reshaped>
   );
