@@ -2436,3 +2436,157 @@ button.fo-side-empty:hover {
 .fo-dataerror > span {
   flex: 1;
 }
+
+/* ── Custom period: two-month range calendar ────────────────────────────── */
+.fo-cal-months {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.fo-cal-pane {
+  padding: 16px 18px 12px;
+}
+.fo-cal-pane + .fo-cal-pane {
+  border-left: 1px solid var(--lo-hairline);
+}
+.fo-cal-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 28px;
+  margin-bottom: 10px;
+}
+.fo-cal-title {
+  font-size: var(--t-label);
+  font-weight: 600;
+  color: var(--lo-ink);
+}
+.fo-cal-arrow,
+.fo-cal-arrow-space {
+  width: 28px;
+  height: 28px;
+}
+.fo-cal-arrow {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--lo-muted);
+  cursor: default;
+}
+.fo-cal-arrow svg {
+  width: 18px;
+  height: 18px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .fo-cal-arrow:hover {
+    background: var(--n-25);
+    color: var(--lo-ink);
+  }
+}
+.fo-cal-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+.fo-cal-head span {
+  height: 28px;
+  display: grid;
+  place-items: center;
+  font-size: var(--t-axis);
+  color: var(--lo-faint);
+}
+.fo-cal-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 36px;
+}
+/* The range band: a pale strip behind the days, rounded where it starts and ends (also at week edges). */
+.fo-cal-cell[data-band='true']::before {
+  content: '';
+  position: absolute;
+  inset: 2px 2px;
+  border-radius: 999px;
+  background: var(--n-50);
+}
+.fo-cal-cell[data-join-l='true']::before {
+  left: 0;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.fo-cal-cell[data-join-r='true']::before {
+  right: 0;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.fo-cal-day {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font: inherit;
+  font-size: var(--t-note);
+  font-variant-numeric: tabular-nums;
+  color: var(--lo-ink);
+  cursor: default;
+  transition:
+    background-color 120ms var(--lo-ease),
+    color 120ms var(--lo-ease);
+}
+.fo-cal-day[data-outside='true'] {
+  color: var(--n-300);
+}
+.fo-cal-day[data-today='true'] {
+  font-weight: 600;
+}
+.fo-cal-day[data-today='true']::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 3px;
+  height: 3px;
+  margin-left: -1.5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+@media (hover: hover) and (pointer: fine) {
+  .fo-cal-day:hover {
+    background: var(--n-100);
+  }
+}
+.fo-cal-day[data-edge='true'] {
+  background: var(--lo-ink);
+  color: #fff;
+}
+.fo-cal-day:focus-visible {
+  outline: 2px solid var(--lo-focus);
+  outline-offset: 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fo-cal-day {
+    transition: none;
+  }
+}
+.fo-cal-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--lo-hairline);
+}
+.fo-cal-input {
+  width: 150px !important;
+  font-variant-numeric: tabular-nums;
+}
+.fo-cal-count {
+  margin-right: auto;
+  padding-left: 4px;
+  font-size: var(--t-label);
+  color: var(--lo-muted);
+  white-space: nowrap;
+}

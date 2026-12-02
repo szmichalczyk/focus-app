@@ -211,7 +211,7 @@ export function ProjectReportScreen({ projectId, onBack }: { projectId: string; 
             buckets={buckets}
             format={metric === 'hours' ? duration : (v) => money(v, currency)}
             axisFormat={metric === 'hours' ? (v) => `${+(v / HOUR).toFixed(1)}h` : (v) => money(v, currency)}
-            unit={metric === 'hours' ? (period.kind === 'day' ? 15 * 60_000 : HOUR) : 10}
+            unit={metric === 'hours' ? (period.unit === 'hour' ? 15 * 60_000 : HOUR) : 10}
             height={220}
             emptyLabel={`Nothing tracked on ${project.name} in this period.`}
           />

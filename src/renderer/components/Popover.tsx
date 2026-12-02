@@ -12,6 +12,7 @@ export function Popover({
   children,
   label,
   closing = false,
+  below = false,
 }: {
   anchor: DOMRect | null;
   onClose: () => void;
@@ -20,6 +21,8 @@ export function Popover({
   label: string;
   /** Playing its exit: no longer interactive. */
   closing?: boolean;
+  /** Hang under the anchor, right edges aligned (for controls in a page header), instead of beside it. */
+  below?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
@@ -38,12 +41,16 @@ export function Popover({
     const H = window.innerHeight;
     if (!anchor) return setPos({ left: (W - width) / 2, top: Math.max(24, (H - h) / 2) });
     const gap = 10;
+    if (below) {
+      setPos({ left: Math.max(12, Math.min(anchor.right - width, W - width - 12)), top: Math.min(anchor.bottom + 8, H - h - 12) });
+      return;
+    }
     let left = anchor.right + gap;
     if (left + width > W - 12) left = anchor.left - gap - width;
     if (left < 12) left = Math.min(W - width - 12, Math.max(12, anchor.left + 24));
     const top = Math.max(12, Math.min(anchor.top - 8, H - h - 12));
     setPos({ left, top });
-  }, [anchor, width]);
+  }, [anchor, width, below]);
   useLayoutEffect(place, [place]);
   // Content that grows (an app unfolding) keeps the card inside the window.
   useEffect(() => {
@@ -92,7 +99,7 @@ export function Popover({
         left: pos?.left ?? -9999,
         top: pos?.top ?? 0,
         visibility: pos ? 'visible' : 'hidden',
-        transformOrigin: anchor && pos ? (pos.left > anchor.left ? 'left top' : 'right top') : 'center',
+        transformOrigin: anchor && pos ? (below ? 'right top' : pos.left > anchor.left ? 'left top' : 'right top') : 'center',
       }}
     >
       {children}

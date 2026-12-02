@@ -2,6 +2,12 @@
 
 All notable changes to Focus. Downloads are on the [releases page](../../releases).
 
+## 0.3.8 — 2026-12-02
+
+### Added
+- **Custom period.** Reports, Activity and project pages have a Custom option next to Day, Week, Month, Year and All time. It opens a two-month calendar: click the first and last day (hovering previews the range) or type the dates, then Apply. The arrows move the range by its own length.
+- Charts fit the range: bars by day up to two months, by month beyond that, by year past four years.
+
 ## 0.3.7 — 2026-11-25
 
 ### Changed

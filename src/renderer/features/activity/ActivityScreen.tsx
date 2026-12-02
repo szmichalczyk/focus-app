@@ -105,7 +105,7 @@ export function ActivityScreen() {
   const grid = Array.from({ length: 7 }, () => Array(24).fill(0) as number[]);
   for (const a of scoped) addToGrid(grid, Math.max(a.start, period.from), Math.min(a.end, period.to));
   // A single day reads better at quarter-hour resolution: four rows (:00 :15 :30 :45) by 24 hours.
-  const isDay = period.kind === 'day';
+  const isDay = period.unit === 'hour';
   const quarters = Array.from({ length: 4 }, () => Array(24).fill(0) as number[]);
   if (isDay) for (const a of scoped) addToQuarters(quarters, Math.max(a.start, period.from), Math.min(a.end, period.to));
   const heatRows = isDay ? [':00', ':15', ':30', ':45'] : WEEKDAYS;
@@ -146,7 +146,7 @@ export function ActivityScreen() {
       if (!n.delete(k)) n.add(k);
       return n;
     });
-  const sparkCount = Math.min(period.buckets.length, period.kind === 'day' ? 24 : period.kind === 'month' ? 31 : 12);
+  const sparkCount = Math.min(period.buckets.length, period.unit === 'hour' ? 24 : period.unit === 'day' ? 31 : 12);
 
   const empty = !q.isLoading && model.ranked.length === 0;
 
@@ -183,7 +183,7 @@ export function ActivityScreen() {
 
         {empty ? (
           <div className="lo-card fo-empty">
-            <h2 className="lo-h2">No activity recorded {period.kind === 'day' ? 'on this day' : 'in this period'}</h2>
+            <h2 className="lo-h2">No activity recorded {period.unit === 'hour' ? 'on this day' : 'in this period'}</h2>
             <p className="lo-sub">Focus records the app in front, its window or tab, and your Claude Code and Codex sessions while the monitor is on.</p>
           </div>
         ) : (
@@ -206,7 +206,7 @@ export function ActivityScreen() {
               </section>
               <section className="lo-card fo-card">
                 <h2 className="lo-h2">{isDay ? 'Apps by hour' : `Active time by ${period.unit}`}</h2>
-                <StackedBars buckets={buckets} format={duration} axisFormat={(v) => (period.kind === 'day' ? duration(v) : `${+(v / HOUR).toFixed(1)}h`)} unit={period.kind === 'day' ? 15 * 60_000 : HOUR} height={200} />
+                <StackedBars buckets={buckets} format={duration} axisFormat={(v) => (period.unit === 'hour' ? duration(v) : `${+(v / HOUR).toFixed(1)}h`)} unit={period.unit === 'hour' ? 15 * 60_000 : HOUR} height={200} />
               </section>
             </div>
 
