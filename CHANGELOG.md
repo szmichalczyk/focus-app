@@ -2,6 +2,11 @@
 
 All notable changes to Focus. Downloads are on the [releases page](../../releases).
 
+## 0.3.9 — 2026-12-02
+
+### Fixed
+- **No more phantom hours after closing the lid.** A sleeping Mac still wakes in the background every few minutes, and the app that was in front still reports as frontmost. Focus used to stretch its last entry to each of those wakes, so hours away could show up as one long app run. Now nothing is recorded while the screen is locked or the Mac sleeps, and after any gap the last entry ends at its last real sample.
+
 ## 0.3.8 — 2026-12-02
 
 ### Added

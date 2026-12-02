@@ -115,6 +115,8 @@ export function describe(rawApp: string, bundleId: string, title: string, url: s
 let timer: NodeJS.Timeout | undefined;
 let current: { id: number; key: string; app: string; detail: string; start: number; last: number } | null = null;
 let idle = false;
+/** Between lock-screen and unlock-screen. */
+let locked = false;
 let accessibility = true;
 let busy = false;
 let onChange: () => void = () => undefined;
@@ -152,16 +154,21 @@ async function tick() {
     accessibility = s.ax;
     // Focus never tracks itself: time spent in this window is a break in the stream, like being idle.
     if (isSelf(s)) return close(Date.now());
+    // Locked (lid closed, screen locked): macOS still wakes in the dark every few minutes for upkeep, and the app
+    // that was in front still reports as frontmost. None of that is you.
+    if (locked || powerMonitor.getSystemIdleState(1) === 'locked') return close(current ? current.last : Date.now());
     const at = Date.now();
     const key = keyOf(s);
-    if (current && current.key === key && at - current.last <= MAX_BRIDGE_MS) {
+    const touching = !!current && at - current.last <= MAX_BRIDGE_MS;
+    if (current && touching && current.key === key) {
       current.last = at;
       activity.setEnd(current.id, at);
       return;
     }
-    // A new run starts where the previous one ended when they touch, so the stream has no gaps.
-    const start = current && at - current.last <= MAX_BRIDGE_MS ? current.last : at;
-    close(start);
+    // A new run starts where the previous one ended when they touch, so the stream has no gaps. After a gap (sleep,
+    // a stalled timer) the previous run ends at its last sample: the time in between is unknown, not work.
+    const start = touching ? current!.last : at;
+    close(touching ? start : current?.last ?? at);
     const id = activity.insert({ kind: 'app', ...s, start, end: at + 1000 });
     current = { id, key, app: s.app, detail: s.detail, start, last: at };
     onChange();
@@ -175,7 +182,11 @@ export function startMonitor(changed: () => void) {
   stopMonitor();
   timer = setInterval(() => void tick(), POLL_MS);
   void tick();
-  powerMonitor.on('lock-screen', () => close(Date.now()));
+  powerMonitor.on('lock-screen', () => {
+    locked = true;
+    close(Date.now());
+  });
+  powerMonitor.on('unlock-screen', () => (locked = false));
   powerMonitor.on('suspend', () => close(Date.now()));
 }
 
