@@ -2,11 +2,11 @@
 
 **A calm, local time tracker for macOS that also shows you what you actually did.**
 
-Focus puts two streams side by side: the time you *log* (projects, entries, billable hours) and the time you *spent*: which apps, windows, browser tabs, and Claude Code and Codex sessions were in front of you. Drag a block of real activity onto the calendar and it becomes an entry. No account, no cloud, no sync. Everything lives in one SQLite file on your Mac.
+Focus puts two streams side by side: the time you *log* (projects, entries, billable hours) and the time you *spent*: which apps, windows, browser tabs, and Claude Code and Codex sessions were in front of you. Click a block of real activity and log it as an entry in one step. No account, no cloud, no sync. Everything lives in one SQLite file on your Mac.
 
 ![Focus: the week calendar with time entries and the activity strip next to each day](docs/screenshots/timer.webp)
 
-**[Download for Mac (Apple Silicon)](../../releases/latest)** · [What's new](CHANGELOG.md)
+**[Download for Mac (Apple Silicon)](../../releases/latest)** · [focusformac.app](https://focusformac.app) · [What's new](CHANGELOG.md)
 
 ## Features
 
