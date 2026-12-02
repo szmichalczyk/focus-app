@@ -82,17 +82,13 @@
     .fine { margin-top: 16px; font-size: 13px; color: var(--faint); }
     .shot { margin: 64px auto 0; max-width: 1120px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--bg-3); }
     .hero .shot { margin-bottom: -1px; }
-    /* Live screens: the demo app (docs/demo) runs in a 1440×1100 window on a wallpaper, scaled to fit, placed as in the screenshots */
-    .shot[data-live] { position: relative; }
-    .shot[data-live] img { display: block; width: 100%; height: auto; }
-    .shot .win { position: absolute; left: 7.5472%; top: 9.4395%; width: 1440px; height: 1100px; transform-origin: 0 0; transform: scale(var(--k, 0.5)); border-radius: 17px; background: #efeeed; overflow: hidden; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.07), 0 14px 36px rgba(0, 0, 0, 0.14); }
+    /* App windows: a short film of each screen coming in (scripts/render-landing.mjs), on its wallpaper, placed as in the
+       screenshots; it stays on its last frame. The window is 1440×1100 pt of the frame's 1696×1356, so it scales with the frame (cqw), no script needed. */
+    .shot[data-live] { position: relative; container-type: inline-size; }
+    .shot[data-live] > img { display: block; width: 100%; height: auto; }
+    .shot .win { position: absolute; left: 7.5472%; top: 9.4395%; width: 84.9057%; height: 81.1209%; border-radius: 1.1806% / 1.5455%; background: #efeeed; overflow: hidden; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 0.06cqw 0.18cqw rgba(0, 0, 0, 0.07), 0 0.83cqw 2.12cqw rgba(0, 0, 0, 0.14); }
     .shot .win::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); pointer-events: none; } /* the light rim macOS draws on a window */
-    .shot .win iframe { display: block; width: 100%; height: 100%; border: 0; pointer-events: none; opacity: 0; transition: opacity 300ms ease; color-scheme: light; }
-    .shot[data-ready] .win iframe { opacity: 1; }
-    /* The hero shows a picture of the app's first frame until the app is ready, then swaps to it in place: never an empty window */
-    .shot[data-poster]:not([data-ready]) .win { visibility: hidden; }
-    .shot[data-poster] .win iframe { transition: none; }
-    .shot[data-poster] .win { box-shadow: none; } /* the picture underneath already has the shadow */
+    .shot .win video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
     .hero-bg { background: linear-gradient(180deg, #fff 0%, var(--bg-2) 100%); padding-bottom: 96px; }
 
     /* ── Sections ── */
@@ -273,8 +269,8 @@
           </a>
         </div>
         <p class="fine">For Macs with Apple Silicon · Open source, MIT · No account needed</p>
-        <div class="shot reveal" data-live="screen=calendar&amp;mode=mix" data-poster>
-          <img src="screenshots/timer-poster.webp" width="3392" height="2712" alt="Focus: a week calendar of time entries, with a thin strip of recorded computer activity next to each day" /><div class="win"></div>
+        <div class="shot reveal" data-live="calendar">
+          <img src="screenshots/wall-timer.webp" width="3392" height="2712" alt="Focus: a week calendar of time entries, with a thin strip of recorded computer activity next to each day" /><div class="win" aria-hidden="true"><video src="screenshots/live/calendar.mp4" muted playsinline preload="auto"></video></div>
         </div>
       </div>
     </div>
@@ -384,7 +380,7 @@
               <li>Timer in the menu bar</li>
             </ul>
           </div>
-          <div class="shot" data-live="screen=calendar&amp;mode=activity"><img src="screenshots/wall-activity-calendar.webp" width="3392" height="2712" loading="lazy" alt="The calendar in Activity view: blocks of real computer use with the apps used in each" /><div class="win"></div></div>
+          <div class="shot" data-live="activity-calendar"><img src="screenshots/wall-activity-calendar.webp" width="3392" height="2712" loading="lazy" alt="The calendar in Activity view: blocks of real computer use with the apps used in each" /><div class="win" aria-hidden="true"><video src="screenshots/live/activity-calendar.mp4" muted playsinline preload="none"></video></div></div>
         </div>
 
         <div class="feature reveal">
@@ -397,7 +393,7 @@
               <li>AI sessions by project</li>
             </ul>
           </div>
-          <div class="shot" data-live="screen=activity"><img src="screenshots/wall-activity.webp" width="3392" height="2712" loading="lazy" alt="Activity: active time by hour and by day, top apps, and where the time went" /><div class="win"></div></div>
+          <div class="shot" data-live="activity"><img src="screenshots/wall-activity.webp" width="3392" height="2712" loading="lazy" alt="Activity: active time by hour and by day, top apps, and where the time went" /><div class="win" aria-hidden="true"><video src="screenshots/live/activity.mp4" muted playsinline preload="none"></video></div></div>
         </div>
 
         <div class="feature reveal">
@@ -410,7 +406,7 @@
               <li>CSV export</li>
             </ul>
           </div>
-          <div class="shot" data-live="screen=reports"><img src="screenshots/wall-reports.webp" width="3392" height="2712" loading="lazy" alt="Reports: tracked, billable, earned and active time, with hours by day stacked by project" /><div class="win"></div></div>
+          <div class="shot" data-live="reports"><img src="screenshots/wall-reports.webp" width="3392" height="2712" loading="lazy" alt="Reports: tracked, billable, earned and active time, with hours by day stacked by project" /><div class="win" aria-hidden="true"><video src="screenshots/live/reports.mp4" muted playsinline preload="none"></video></div></div>
         </div>
 
         <div class="feature reveal">
@@ -423,7 +419,7 @@
               <li>Archive, keep history</li>
             </ul>
           </div>
-          <div class="shot" data-live="screen=project&amp;project=p1"><img src="screenshots/wall-project.webp" width="3392" height="2712" loading="lazy" alt="A project report: hours by day, apps used while tracking, and files, tabs and windows" /><div class="win"></div></div>
+          <div class="shot" data-live="project"><img src="screenshots/wall-project.webp" width="3392" height="2712" loading="lazy" alt="A project report: hours by day, apps used while tracking, and files, tabs and windows" /><div class="win" aria-hidden="true"><video src="screenshots/live/project.mp4" muted playsinline preload="none"></video></div></div>
         </div>
       </div>
     </section>
@@ -551,37 +547,23 @@
       els.forEach((el) => io.observe(el));
     } else els.forEach((el) => el.setAttribute('data-in', 'true'));
 
-    // Live screens: each window loads the demo app as it comes near, and its data comes in once it is in view.
+    // App windows: each film loads as it comes near, plays once in view and stays on its last frame.
     const shots = [...document.querySelectorAll('.shot[data-live]')];
-    if ('IntersectionObserver' in window && 'ResizeObserver' in window) {
-      const fit = (s) => s.style.setProperty('--k', String(s.clientWidth / 1696)); // the window is 1440 of the frame's 1696 pt
-      const ro = new ResizeObserver((es) => es.forEach((e) => fit(e.target)));
-      const play = (s) => { if (s.dataset.ready !== undefined && s.dataset.seen !== undefined) s.querySelector('iframe').contentWindow.postMessage('focus:play', '*'); };
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // No motion (or the browser won't play it, e.g. Low Power Mode): show the film's last frame, the finished screen.
+    const toEnd = (v) => { const go = () => { v.currentTime = v.duration; }; v.readyState >= 1 ? go() : v.addEventListener('loadedmetadata', go, { once: true }); };
+    // Raising preload starts the download; calling load() here could abort a play() already under way.
+    const load = (v) => { v.preload = 'auto'; };
+    const play = (v, retry = true) => v.play().catch((e) => (retry && e.name === 'AbortError' ? play(v, false) : toEnd(v)));
+    if ('IntersectionObserver' in window) {
       const near = new IntersectionObserver((es) => {
-        for (const e of es) if (e.isIntersecting) {
-          near.unobserve(e.target);
-          const f = document.createElement('iframe');
-          f.src = 'demo/embed.html?' + e.target.dataset.live + '&id=' + shots.indexOf(e.target);
-          f.title = 'Focus demo';
-          f.tabIndex = -1;
-          f.setAttribute('aria-hidden', 'true');
-          e.target.querySelector('.win').append(f);
-          fit(e.target);
-          ro.observe(e.target);
-        }
+        for (const e of es) if (e.isIntersecting) { near.unobserve(e.target); const v = e.target.querySelector('video'); load(v); if (still) toEnd(v); }
       }, { rootMargin: '900px 0px' });
       const seen = new IntersectionObserver((es) => {
-        for (const e of es) if (e.isIntersecting) { seen.unobserve(e.target); e.target.dataset.seen = ''; play(e.target); }
+        for (const e of es) if (e.isIntersecting && !still) { seen.unobserve(e.target); const v = e.target.querySelector('video'); load(v); play(v); }
       }, { threshold: 0.1 });
-      addEventListener('message', (e) => {
-        if (e.origin !== location.origin || !e.data || e.data.focus !== 'ready') return;
-        const s = shots[e.data.id];
-        if (!s) return;
-        s.dataset.ready = '';
-        play(s);
-      });
       shots.forEach((s) => { near.observe(s); seen.observe(s); });
-    }
+    } else shots.forEach((s) => { const v = s.querySelector('video'); load(v); toEnd(v); });
   </script>
 </body>
 </html>

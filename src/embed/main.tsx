@@ -11,8 +11,8 @@ import icons from './icons.json';
 import lights from './traffic-lights.png';
 
 /**
- * One screen of the demo app for the landing page (docs/index.html): the whole window, drawn on the page's wallpaper.
- * The data waits,
+ * One screen of the demo app, the whole window, for the landing page. scripts/render-landing.mjs films it into the
+ * videos on focusformac.app; it also runs in an iframe or on its own. The data waits,
  * hidden, until the page says the window has scrolled into view ('focus:play'), then comes in piece by piece.
  */
 
@@ -58,7 +58,7 @@ function stagger() {
   each('.fo-entry', (el) => 30 + dayOf(el) * 100 + yOf(el) * 340);
   each('.fo-sess', (el) => dayOf(el) * 100 + yOf(el) * 340);
   // Activity: the heatmap fills hour by hour, the day bars rise, the lists come in row by row.
-  each('.fo-heat-cell', (el) => 20 + indexIn(el) * 14 + indexIn(el.parentElement!) * 40);
+  each('.fo-heat-row', (el) => 20 + indexIn(el) * 60);
   each('.fo-bars-bar', (_el, i, all) => 60 + (i / Math.max(all.length - 1, 1)) * 600);
   each('.fo-share', (el) => 100 + indexIn(el) * 50);
   each('.fo-share-list', () => 0);
@@ -91,4 +91,5 @@ const isReady = ready();
 window.addEventListener('message', (e) => {
   if (e.data === 'focus:play') void play();
 });
-if (window.parent === window) void play(); // opened on its own: just play
+// Opened on its own: just play. The render script (?render) starts the reveal itself, frame by frame.
+if (window.parent === window && !q.has('render')) void play();

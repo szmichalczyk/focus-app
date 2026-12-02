@@ -10,6 +10,7 @@
     "demo": "FOCUS_DEMO=1 electron-forge start",
     "dev:web": "vite --config vite.renderer.config.mts --port 5174",
     "build:embed": "vite build --config vite.embed.config.mts",
+    "render:landing": "npm run build:embed && node scripts/render-landing.mjs",
     "package": "electron-forge package",
     "make": "electron-forge make",
     "typecheck": "tsc --noEmit",

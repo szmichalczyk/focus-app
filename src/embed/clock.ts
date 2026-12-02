@@ -1,12 +1,14 @@
 /**
- * First import of the embed: the clock starts at Friday 15:47 of the visitor's current week and then runs, so the demo
- * week is always full and the running timer ticks. (The app's own demo clock stays frozen for screenshots.)
+ * First import of the embed: the clock starts at Friday 15:47 of the current week and then runs, so the demo week is
+ * always full and the running timer ticks. (The app's own demo clock stays frozen for screenshots.)
  */
 const Real = Date;
 const today = new Real();
 const start = new Real(today.getFullYear(), today.getMonth(), today.getDate() - ((today.getDay() + 6) % 7) + 4, 15, 47, 0).getTime();
 const t0 = Real.now();
-const now = () => start + (Real.now() - t0);
+// ?frozen: for the landing-page render (scripts/render-landing.mjs), every frame at the same 15:47:00.
+const frozen = new URLSearchParams(location.search).has('frozen');
+const now = () => (frozen ? start : start + (Real.now() - t0));
 
 class EmbedDate extends Real {
   constructor(...args: unknown[]) {

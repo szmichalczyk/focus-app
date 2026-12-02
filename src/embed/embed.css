@@ -28,8 +28,11 @@ html {
 }
 
 /* Until the window is in view: the frame of the screen, no data yet. */
+:root:not([data-play]) .fo-heat-row {
+  clip-path: inset(-2px calc(100% - 39px) -2px 0);
+}
 :root:not([data-play])
-  :is(.fo-entry, .fo-sess, .fo-now, .fo-heat-cell, .fo-bars-bar, .fo-share, .lo-stat-value, .fo-prop-bar, .fo-tree-list > li) {
+  :is(.fo-entry, .fo-sess, .fo-now, .fo-bars-bar, .fo-share, .lo-stat-value, .fo-prop-bar, .fo-tree-list > li) {
   opacity: 0;
   animation: none !important;
 }
@@ -40,41 +43,42 @@ html {
   }
   /* Calendar: entries settle in day by day; the activity under them fills downward, like the day passing. */
   :root[data-play] .fo-entry {
-    animation: rv-rise 650ms var(--rv-ease) var(--rd, 0ms) both;
+    animation: rv-rise 650ms var(--rv-ease) var(--rd, 0ms) backwards;
   }
   :root[data-play] .fo-sess {
-    animation: rv-down 800ms var(--rv-ease) var(--rd, 0ms) both;
+    animation: rv-down 800ms var(--rv-ease) var(--rd, 0ms) backwards;
   }
   :root[data-play] .fo-now {
-    animation: rv-fade 600ms ease 1s both;
+    animation: rv-fade 600ms ease 1s backwards;
   }
   /* Charts */
-  :root[data-play] .fo-heat-cell {
-    animation: rv-pop 500ms var(--rv-ease) var(--rd, 0ms) both;
+  /* Heatmap: each day's row fills hour by hour from its label (one element per row, not one per cell). */
+  :root[data-play] .fo-heat-row {
+    animation: rv-hours 900ms var(--rv-ease) var(--rd, 0ms) backwards;
   }
   :root[data-play] .fo-bars-bar {
-    animation: rv-up 800ms var(--rv-ease) var(--rd, 0ms) both;
+    animation: rv-up 800ms var(--rv-ease) var(--rd, 0ms) backwards;
   }
   :root[data-play] .fo-share {
-    animation: rv-rise 500ms var(--rv-ease) var(--rd, 0ms) both;
+    animation: rv-rise 500ms var(--rv-ease) var(--rd, 0ms) backwards;
   }
   :root[data-play] .fo-share-track span {
-    animation: rv-right 900ms var(--rv-ease) calc(var(--rd, 0ms) + 120ms) both;
+    animation: rv-right 900ms var(--rv-ease) calc(var(--rd, 0ms) + 120ms) backwards;
   }
-  :root[data-play] .fo-spark span {
-    animation: rv-up 600ms var(--rv-ease) calc(var(--rd, 0ms) + 200ms) both;
+  :root[data-play] .fo-spark {
+    animation: rv-up 600ms var(--rv-ease) calc(var(--rd, 0ms) + 200ms) backwards;
   }
   :root[data-play] .lo-stat-value {
-    animation: rv-rise 600ms var(--rv-ease) var(--rd, 0ms) both;
+    animation: rv-rise 600ms var(--rv-ease) var(--rd, 0ms) backwards;
   }
   :root[data-play] .fo-prop-bar {
-    animation: rv-right 1000ms var(--rv-ease) 250ms both;
+    animation: rv-right 1000ms var(--rv-ease) 250ms backwards;
   }
   :root[data-play] .fo-prop-bar span {
     animation: none;
   }
   :root[data-play] .fo-tree-list > li {
-    animation: rv-rise 500ms var(--rv-ease) var(--rd, 0ms) both;
+    animation: rv-rise 500ms var(--rv-ease) var(--rd, 0ms) backwards;
   }
 }
 
@@ -89,10 +93,12 @@ html {
     transform: translateY(8px);
   }
 }
-@keyframes rv-pop {
+@keyframes rv-hours {
   from {
-    opacity: 0;
-    transform: scale(0.5);
+    clip-path: inset(-2px calc(100% - 39px) -2px 0);
+  }
+  to {
+    clip-path: inset(-2px 0 -2px 0);
   }
 }
 @keyframes rv-down {
