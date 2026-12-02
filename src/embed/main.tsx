@@ -8,10 +8,11 @@ import './embed.css';
 import App, { type InitialView } from '@/renderer/App';
 import { api } from '@/renderer/lib/api';
 import icons from './icons.json';
+import lights from './traffic-lights.png';
 
 /**
- * One screen of the demo app for the landing page (docs/index.html), drawn over a screenshot of the same window:
- * the screenshot gives the wallpaper and the translucent sidebar, this page the content card. The content waits,
+ * One screen of the demo app for the landing page (docs/index.html): the whole window, drawn on the page's wallpaper.
+ * The data waits,
  * hidden, until the page says the window has scrolled into view ('focus:play'), then comes in piece by piece.
  */
 
@@ -23,7 +24,9 @@ const ICONS = icons as Record<string, string>;
 api.apps.icons = async (names: string[]) => Object.fromEntries(names.map((n) => [n, ICONS[n] ?? null]));
 
 createRoot(document.getElementById('root')!).render(<App initial={initial} />);
+document.body.insertAdjacentHTML('beforeend', `<img class="embed-lights" src="${lights}" alt="" />`);
 
+let started = false;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 async function until<T>(get: () => T | null | undefined, ms = 4000): Promise<T | null> {
   for (let t = 0; t < ms; t += 50) {
@@ -45,23 +48,25 @@ function stagger() {
     const day = el.closest('.fo-day');
     return day ? [...day.parentElement!.children].indexOf(day) : 0;
   };
-  const yOf = (el: HTMLElement) => el.offsetTop / 1500;
+  // Height in the day, counted from the earliest piece on screen, so the first one starts at once.
+  const tops = [...document.querySelectorAll<HTMLElement>('.fo-entry, .fo-sess')].map((el) => el.offsetTop);
+  const top0 = tops.length ? Math.min(...tops) : 0;
+  const yOf = (el: HTMLElement) => (el.offsetTop - top0) / 1500;
   const indexIn = (el: Element) => [...el.parentElement!.children].indexOf(el);
 
   // Calendar: day by day, each day from the morning down.
-  each('.fo-entry', (el) => 150 + dayOf(el) * 110 + yOf(el) * 380);
-  each('.fo-sess', (el) => 100 + dayOf(el) * 110 + yOf(el) * 380);
+  each('.fo-entry', (el) => 30 + dayOf(el) * 100 + yOf(el) * 340);
+  each('.fo-sess', (el) => dayOf(el) * 100 + yOf(el) * 340);
   // Activity: the heatmap fills hour by hour, the day bars rise, the lists come in row by row.
-  each('.fo-heat-cell', (el) => 120 + indexIn(el) * 16 + indexIn(el.parentElement!) * 45);
-  each('.fo-bars-bar', (_el, i, all) => 200 + (i / Math.max(all.length - 1, 1)) * 650);
-  each('.fo-share', (el) => 250 + indexIn(el) * 55);
+  each('.fo-heat-cell', (el) => 20 + indexIn(el) * 14 + indexIn(el.parentElement!) * 40);
+  each('.fo-bars-bar', (_el, i, all) => 60 + (i / Math.max(all.length - 1, 1)) * 600);
+  each('.fo-share', (el) => 100 + indexIn(el) * 50);
   each('.fo-share-list', () => 0);
-  each('.lo-stat', (_el, i) => 60 + i * 90);
-  each('.fo-card', (_el, i) => 80 + i * 90);
-  each('.fo-tree-list > li', (_el, i) => 500 + Math.min(i, 10) * 50);
+  each('.lo-stat', (_el, i) => i * 80);
+  each('.fo-card', (_el, i) => i * 80);
+  each('.fo-tree-list > li', (_el, i) => 300 + Math.min(i, 10) * 45);
 }
 
-let started = false;
 async function play() {
   if (started) return;
   started = true;
@@ -77,7 +82,7 @@ async function ready() {
     prev?.click();
   }
   await until(() => document.querySelector('.fo-entry, .fo-sess, .fo-heat-cell, .fo-bars-bar'));
-  await wait(250);
+  await wait(80);
   document.documentElement.dataset.ready = '';
   if (window.parent !== window) window.parent.postMessage({ focus: 'ready', id: q.get('id') }, '*');
 }

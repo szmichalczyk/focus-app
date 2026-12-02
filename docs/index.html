@@ -80,13 +80,19 @@
     .lede { max-width: 640px; margin: 24px auto 0; font-size: 19px; color: var(--muted); }
     .cta { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 36px; }
     .fine { margin-top: 16px; font-size: 13px; color: var(--faint); }
-    .shot { margin: 64px auto 0; max-width: 1120px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 40px 80px -24px rgba(27, 34, 48, 0.22), 0 12px 24px -12px rgba(27, 34, 48, 0.12); background: var(--bg-3); }
+    .shot { margin: 64px auto 0; max-width: 1120px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--bg-3); }
     .hero .shot { margin-bottom: -1px; }
-    /* Live screens: the demo app (docs/demo) runs inside the window of each screenshot, at the window's real size, scaled to fit */
+    /* Live screens: the demo app (docs/demo) runs in a 1440×1100 window on a wallpaper, scaled to fit, placed as in the screenshots */
     .shot[data-live] { position: relative; }
     .shot[data-live] img { display: block; width: 100%; height: auto; }
-    .shot iframe { position: absolute; left: 7.5472%; top: 9.4395%; width: 1440px; height: 1100px; border: 0; transform-origin: 0 0; transform: scale(var(--k, 0.5)); pointer-events: none; opacity: 0; transition: opacity 300ms ease; color-scheme: light; }
-    .shot[data-ready] iframe { opacity: 1; }
+    .shot .win { position: absolute; left: 7.5472%; top: 9.4395%; width: 1440px; height: 1100px; transform-origin: 0 0; transform: scale(var(--k, 0.5)); border-radius: 17px; background: #efeeed; overflow: hidden; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.07), 0 14px 36px rgba(0, 0, 0, 0.14); }
+    .shot .win::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); pointer-events: none; } /* the light rim macOS draws on a window */
+    .shot .win iframe { display: block; width: 100%; height: 100%; border: 0; pointer-events: none; opacity: 0; transition: opacity 300ms ease; color-scheme: light; }
+    .shot[data-ready] .win iframe { opacity: 1; }
+    /* The hero shows a picture of the app's first frame until the app is ready, then swaps to it in place: never an empty window */
+    .shot[data-poster]:not([data-ready]) .win { visibility: hidden; }
+    .shot[data-poster] .win iframe { transition: none; }
+    .shot[data-poster] .win { box-shadow: none; } /* the picture underneath already has the shadow */
     .hero-bg { background: linear-gradient(180deg, #fff 0%, var(--bg-2) 100%); padding-bottom: 96px; }
 
     /* ── Sections ── */
@@ -119,7 +125,7 @@
     .copy > p { margin: 12px 0 0; color: var(--muted); font-size: 17px; }
     .copy ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 24px 0 0; padding: 0; list-style: none; }
     .copy li { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 14px; line-height: 1.4; color: var(--ink-2); }
-    .feature .shot { margin: 40px 0 0; border-radius: 14px; box-shadow: 0 32px 64px -28px rgba(27, 34, 48, 0.22), 0 8px 16px -8px rgba(27, 34, 48, 0.08); }
+    .feature .shot { margin: 40px 0 0; border-radius: 14px; }
     @media (max-width: 640px) { .feature .shot { margin-top: 28px; border-radius: 10px; } }
 
     /* Agents strip */
@@ -267,8 +273,8 @@
           </a>
         </div>
         <p class="fine">For Macs with Apple Silicon · Open source, MIT · No account needed</p>
-        <div class="shot reveal" data-live="screen=calendar&amp;mode=mix">
-          <img src="screenshots/timer-frame.webp" width="3392" height="2712" alt="Focus: a week calendar of time entries, with a thin strip of recorded computer activity next to each day" />
+        <div class="shot reveal" data-live="screen=calendar&amp;mode=mix" data-poster>
+          <img src="screenshots/timer-poster.webp" width="3392" height="2712" alt="Focus: a week calendar of time entries, with a thin strip of recorded computer activity next to each day" /><div class="win"></div>
         </div>
       </div>
     </div>
@@ -378,7 +384,7 @@
               <li>Timer in the menu bar</li>
             </ul>
           </div>
-          <div class="shot" data-live="screen=calendar&amp;mode=activity"><img src="screenshots/activity-calendar-frame.webp" width="3392" height="2712" loading="lazy" alt="The calendar in Activity view: blocks of real computer use with the apps used in each" /></div>
+          <div class="shot" data-live="screen=calendar&amp;mode=activity"><img src="screenshots/wall-activity-calendar.webp" width="3392" height="2712" loading="lazy" alt="The calendar in Activity view: blocks of real computer use with the apps used in each" /><div class="win"></div></div>
         </div>
 
         <div class="feature reveal">
@@ -391,7 +397,7 @@
               <li>AI sessions by project</li>
             </ul>
           </div>
-          <div class="shot" data-live="screen=activity"><img src="screenshots/activity-frame.webp" width="3392" height="2712" loading="lazy" alt="Activity: active time by hour and by day, top apps, and where the time went" /></div>
+          <div class="shot" data-live="screen=activity"><img src="screenshots/wall-activity.webp" width="3392" height="2712" loading="lazy" alt="Activity: active time by hour and by day, top apps, and where the time went" /><div class="win"></div></div>
         </div>
 
         <div class="feature reveal">
@@ -404,7 +410,7 @@
               <li>CSV export</li>
             </ul>
           </div>
-          <div class="shot" data-live="screen=reports"><img src="screenshots/reports-frame.webp" width="3392" height="2712" loading="lazy" alt="Reports: tracked, billable, earned and active time, with hours by day stacked by project" /></div>
+          <div class="shot" data-live="screen=reports"><img src="screenshots/wall-reports.webp" width="3392" height="2712" loading="lazy" alt="Reports: tracked, billable, earned and active time, with hours by day stacked by project" /><div class="win"></div></div>
         </div>
 
         <div class="feature reveal">
@@ -417,7 +423,7 @@
               <li>Archive, keep history</li>
             </ul>
           </div>
-          <div class="shot" data-live="screen=project&amp;project=p1"><img src="screenshots/project-frame.webp" width="3392" height="2712" loading="lazy" alt="A project report: hours by day, apps used while tracking, and files, tabs and windows" /></div>
+          <div class="shot" data-live="screen=project&amp;project=p1"><img src="screenshots/wall-project.webp" width="3392" height="2712" loading="lazy" alt="A project report: hours by day, apps used while tracking, and files, tabs and windows" /><div class="win"></div></div>
         </div>
       </div>
     </section>
@@ -548,7 +554,7 @@
     // Live screens: each window loads the demo app as it comes near, and its data comes in once it is in view.
     const shots = [...document.querySelectorAll('.shot[data-live]')];
     if ('IntersectionObserver' in window && 'ResizeObserver' in window) {
-      const fit = (s) => s.style.setProperty('--k', String(s.clientWidth / 1696)); // window: 2880 of 3392 px, 1440 pt wide
+      const fit = (s) => s.style.setProperty('--k', String(s.clientWidth / 1696)); // the window is 1440 of the frame's 1696 pt
       const ro = new ResizeObserver((es) => es.forEach((e) => fit(e.target)));
       const play = (s) => { if (s.dataset.ready !== undefined && s.dataset.seen !== undefined) s.querySelector('iframe').contentWindow.postMessage('focus:play', '*'); };
       const near = new IntersectionObserver((es) => {
@@ -559,14 +565,14 @@
           f.title = 'Focus demo';
           f.tabIndex = -1;
           f.setAttribute('aria-hidden', 'true');
-          e.target.append(f);
+          e.target.querySelector('.win').append(f);
           fit(e.target);
           ro.observe(e.target);
         }
       }, { rootMargin: '900px 0px' });
       const seen = new IntersectionObserver((es) => {
         for (const e of es) if (e.isIntersecting) { seen.unobserve(e.target); e.target.dataset.seen = ''; play(e.target); }
-      }, { threshold: 0.3 });
+      }, { threshold: 0.1 });
       addEventListener('message', (e) => {
         if (e.origin !== location.origin || !e.data || e.data.focus !== 'ready') return;
         const s = shots[e.data.id];
