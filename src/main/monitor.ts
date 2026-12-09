@@ -113,7 +113,7 @@ export function describe(rawApp: string, bundleId: string, title: string, url: s
 // ── Run tracking ─────────────────────────────────────────────────────────
 
 let timer: NodeJS.Timeout | undefined;
-let current: { id: number; key: string; app: string; detail: string; start: number; last: number } | null = null;
+let current: { id: number; key: string; app: string; detail: string; start: number; last: number; call: boolean } | null = null;
 let idle = false;
 /** Between lock-screen and unlock-screen. */
 let locked = false;
@@ -123,6 +123,20 @@ let onChange: () => void = () => undefined;
 
 /** This app, whether packaged ("Focus") or run from source (reported as Electron, named by its window title). */
 export const isSelf = (s: { app: string }) => s.app === app.getName() || s.app === 'Focus';
+
+/**
+ * A video call in front: you are present but may not touch the mouse or keyboard for many minutes, so the idle timer
+ * does not apply while it lasts.
+ */
+export function isCall(s: Sample): boolean {
+  const { app: a, detail: d, context: c } = s;
+  if (/^zoom/i.test(a)) return /meeting|webinar/i.test(d);
+  if (c === 'meet.google.com') return /^Meet\s[–—-]/.test(d);
+  if (/^FaceTime$/i.test(a)) return true;
+  if (/teams/i.test(a) || /^webex/i.test(a)) return /meeting|call/i.test(d);
+  if (/^slack$/i.test(a)) return /huddle/i.test(d);
+  return false;
+}
 
 const keyOf = (s: Sample) => `${s.app}\u0000${s.detail}\u0000${s.context}`;
 
@@ -139,19 +153,26 @@ async function tick() {
   if (!cfg.monitorEnabled || !cfg.onboarded) return close(Date.now());
   const now = Date.now();
   const idleSec = powerMonitor.getSystemIdleTime();
-  if (idleSec >= cfg.idleMinutes * 60) {
+  const away = idleSec >= cfg.idleMinutes * 60;
+  // Away from the keyboard ends the run where input stopped, unless a call is in front: then look again.
+  if (away && !current?.call) {
     if (!idle) {
       idle = true;
       close(now - idleSec * 1000);
     }
     return;
   }
-  idle = false;
   busy = true;
   try {
     const s = await sample(cfg.browserTabs);
     if (!s) return;
     accessibility = s.ax;
+    if (away && !isCall(s)) {
+      // The call ended (or moved behind) while nobody touched anything: stop at the last sample of the call.
+      idle = true;
+      return close(current ? current.last : now - idleSec * 1000);
+    }
+    idle = false;
     // Focus never tracks itself: time spent in this window is a break in the stream, like being idle.
     if (isSelf(s)) return close(Date.now());
     // Locked (lid closed, screen locked): macOS still wakes in the dark every few minutes for upkeep, and the app
@@ -170,7 +191,7 @@ async function tick() {
     const start = touching ? current!.last : at;
     close(touching ? start : current?.last ?? at);
     const id = activity.insert({ kind: 'app', ...s, start, end: at + 1000 });
-    current = { id, key, app: s.app, detail: s.detail, start, last: at };
+    current = { id, key, app: s.app, detail: s.detail, start, last: at, call: isCall(s) };
     onChange();
   } finally {
     busy = false;

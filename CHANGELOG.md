@@ -2,6 +2,11 @@
 
 All notable changes to Focus. Downloads are on the [releases page](../../releases).
 
+## 0.3.10 — 2026-12-09
+
+### Fixed
+- **Video calls no longer break into pieces.** On a call you listen without touching the mouse or keyboard, so after a few minutes Focus took you for away and cut the call into short entries with gaps. Now a call in front (Zoom, Google Meet, FaceTime, Teams, Webex, Slack huddles) keeps counting while you are idle. When the call ends or moves behind, the entry stops at its last moment.
+
 ## 0.3.9 — 2026-12-02
 
 ### Fixed
